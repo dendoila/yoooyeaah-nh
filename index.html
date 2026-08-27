@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유예조합 경영진단 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg: #f2f4f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --ink-1: #10162b;
+    --ink-2: #4a5468;
+    --ink-3: #8991a3;
+    --border: rgba(16,22,43,0.11);
+    --border-strong: rgba(16,22,43,0.20);
+    --accent: #2a78d6;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(42,120,214,0.12);
+    --series-2: #eb6834;
+    --series-2-soft: rgba(235,104,52,0.14);
+    --grade-1: #0ca30c;
+    --grade-2: #7fa413;
+    --grade-3: #dfa000;
+    --grade-4: #ea7b46;
+    --grade-5: #d03b3b;
+    --good-text: #006300;
+    --crit-text: #a52626;
+    --shadow: 0 1px 2px rgba(16,22,43,0.04), 0 8px 24px -12px rgba(16,22,43,0.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --bg: #0a0c11;
+      --surface: #12151c;
+      --surface-2: #171b24;
+      --ink-1: #eef1f7;
+      --ink-2: #aab2c5;
+      --ink-3: #737c90;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+      --accent: #3987e5;
+      --accent-ink: #06101d;
+      --accent-soft: rgba(57,135,229,0.16);
+      --series-2: #d95926;
+      --series-2-soft: rgba(217,89,38,0.18);
+      --grade-1: #14b814;
+      --grade-2: #93bb1c;
+      --grade-3: #e8ac1c;
+      --grade-4: #ec835a;
+      --grade-5: #e66767;
+      --good-text: #14b814;
+      --crit-text: #e88787;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px -12px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg: #0a0c11;
+    --surface: #12151c;
+    --surface-2: #171b24;
+    --ink-1: #eef1f7;
+    --ink-2: #aab2c5;
+    --ink-3: #737c90;
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --accent: #3987e5;
+    --accent-ink: #06101d;
+    --accent-soft: rgba(57,135,229,0.16);
+    --series-2: #d95926;
+    --series-2-soft: rgba(217,89,38,0.18);
+    --grade-1: #14b814;
+    --grade-2: #93bb1c;
+    --grade-3: #e8ac1c;
+    --grade-4: #ec835a;
+    --grade-5: #e66767;
+    --good-text: #14b814;
+    --crit-text: #e88787;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 28px -12px rgba(0,0,0,0.6);
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink-1);
+    font-family: "IBM Plex Sans KR", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num{ font-family: "IBM Plex Mono", "IBM Plex Sans KR", monospace; font-variant-numeric: tabular-nums; }
+
+  .wrap{ max-width: 1320px; margin: 0 auto; padding: 28px 24px 80px; }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between; gap: 24px;
+    padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--border-strong);
+    flex-wrap: wrap;
+  }
+  .masthead h1{
+    font-family: "Noto Serif KR", "Noto Sans KR", serif;
+    font-weight: 700; font-size: 27px; letter-spacing: -0.01em; margin: 0 0 6px;
+    text-wrap: balance; color: var(--ink-1);
+  }
+  .masthead .sub{ color: var(--ink-2); font-size: 13.5px; max-width: 58ch; }
+  .masthead .meta{ text-align:right; color: var(--ink-3); font-size: 12px; }
+  .meta .chip{
+    display:inline-flex; align-items:center; gap:6px; background: var(--accent-soft); color: var(--accent);
+    font-weight:600; padding: 4px 10px; border-radius: 3px; font-size: 12px; margin-bottom: 6px;
+  }
+  .meta .chip .dot{ width:6px; height:6px; border-radius:50%; background: currentColor; }
+
+  section{ margin-bottom: 32px; }
+  .section-head{ display:flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+  .section-head h2{
+    font-family: "Noto Serif KR", serif; font-size: 17px; font-weight: 600; margin: 0;
+    color: var(--ink-1); display:flex; align-items:center; gap:9px;
+  }
+  .section-head h2 .idx{ color: var(--accent); font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600; }
+  .section-head .desc{ color: var(--ink-3); font-size: 12.5px; }
+
+  .card{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- KPI strip ---------- */
+  .kpi-grid{ display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .kpi{ padding: 16px 18px; }
+  .kpi .label{ font-size: 11.5px; color: var(--ink-3); font-weight:600; letter-spacing:.02em; margin-bottom:8px; }
+  .kpi .value{ font-size: 25px; font-weight: 600; letter-spacing:-0.01em; }
+  .kpi .value .unit{ font-size: 13px; font-weight:500; color: var(--ink-2); margin-left:2px;}
+  .kpi .delta{ font-size: 12px; margin-top: 6px; display:flex; align-items:center; gap:4px; }
+  .kpi .delta.up{ color: var(--crit-text); }
+  .kpi .delta.down{ color: var(--good-text); }
+  .kpi .delta.flat{ color: var(--ink-3); }
+
+  .insight-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .insight{ padding: 14px 16px; display:flex; gap: 12px; align-items:flex-start; }
+  .insight .icon{
+    width: 30px; height:30px; border-radius:7px; flex:none; display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .insight.bad .icon{ background: rgba(208,59,59,0.13); color: var(--grade-5); }
+  .insight.good .icon{ background: rgba(12,163,12,0.13); color: var(--grade-1); }
+  .insight .body .t{ font-size:12px; color:var(--ink-3); font-weight:600; margin-bottom:2px;}
+  .insight .body .v{ font-size:14px; font-weight:600; }
+  .insight .body .s{ font-size:12px; color:var(--ink-2); margin-top:2px; }
+
+  /* ---------- generic chart card ---------- */
+  .chart-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rank-grid{ grid-template-columns: 1.4fr 1fr; }
+  .chart-card{ padding: 16px 18px 10px; }
+  .chart-card .title{ font-size: 13px; font-weight:600; color: var(--ink-1); margin-bottom:2px; }
+  .chart-card .caption{ font-size: 11.5px; color: var(--ink-3); margin-bottom: 8px; }
+  .legend{ display:flex; gap:14px; margin-bottom:6px; flex-wrap:wrap; }
+  .legend .item{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); }
+  .legend .sw{ width:14px; height:3px; border-radius:2px; }
+  .legend .sw.dot{ width:9px; height:9px; border-radius:50%; }
+
+  svg.chart{ display:block; width:100%; height:auto; overflow: visible; }
+  .grid-line{ stroke: var(--border); stroke-width:1; }
+  .axis-line{ stroke: var(--border-strong); stroke-width:1; }
+  .tick-label{ fill: var(--ink-3); font-size: 9.5px; font-family:"IBM Plex Mono",monospace; }
+  .band{ opacity:.16; }
+  .zone-band{ opacity: 1; }
+
+  .tooltip{
+    position:absolute; pointer-events:none; background: var(--ink-1); color: var(--bg);
+    font-size: 11.5px; padding: 7px 10px; border-radius: 6px; line-height:1.45; box-shadow: var(--shadow);
+    transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; z-index: 20; opacity:0; transition: opacity .08s;
+  }
+  .tooltip .tt-row{ display:flex; gap:8px; justify-content:space-between; }
+  .tooltip .tt-sw{ width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:5px; }
+  .chart-holder{ position:relative; }
+  .crosshair{ stroke: var(--ink-3); stroke-width:1; stroke-dasharray: 2 3; opacity:0; }
+
+  /* ---------- selector / detail ---------- */
+  .picker-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom: 14px; }
+  select#coopSelect{
+    font-family: inherit; font-size: 14.5px; font-weight:600; color: var(--ink-1);
+    background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 7px;
+    padding: 9px 34px 9px 14px; cursor:pointer; appearance:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a5468' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  select#coopSelect:focus-visible{ outline: 2px solid var(--accent); outline-offset:1px; }
+  .status-chip{ font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px; }
+  .status-chip.active{ background: rgba(208,59,59,0.14); color: var(--grade-5); }
+  .status-chip.released{ background: rgba(12,163,12,0.13); color: var(--good-text); }
+  .info-strip{ display:flex; gap:22px; flex-wrap:wrap; color:var(--ink-2); font-size:12.5px; }
+  .info-strip b{ color: var(--ink-1); font-weight:600; }
+  .rank-badge{
+    display:inline-flex; align-items:baseline; gap:3px; font-family:"IBM Plex Mono",monospace;
+    font-weight:600; color: var(--ink-1);
+  }
+
+  /* ---------- ranking bars ---------- */
+  .rank-list{ display:flex; flex-direction:column; gap: 3px; }
+  .rank-item{
+    display:grid; grid-template-columns: 26px 96px 1fr 64px; align-items:center; gap:10px;
+    padding: 5px 4px; border-radius:6px; cursor:pointer; transition: background .1s;
+  }
+  .rank-item:hover{ background: var(--surface-2); }
+  .rank-item.selected{ background: var(--accent-soft); }
+  .rank-item .rn{ color: var(--ink-3); font-size:11px; font-family:"IBM Plex Mono",monospace; text-align:right; }
+  .rank-item .nm{ font-size:12.5px; color: var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rank-item.selected .nm{ color: var(--ink-1); font-weight:700; }
+  .rank-item .bar-track{ height:14px; background: var(--surface-2); border-radius:3px; overflow:hidden; }
+  .rank-item .bar-fill{ height:100%; border-radius:3px; background: var(--ink-3); }
+  .rank-item.selected .bar-fill{ background: var(--accent); }
+  .rank-item .val{ font-size:12px; text-align:right; font-family:"IBM Plex Mono",monospace; color:var(--ink-2); }
+  .rank-item.selected .val{ color: var(--accent); font-weight:700; }
+
+  /* ---------- distribution ---------- */
+  .dist-row{ display:flex; align-items:flex-end; gap:14px; height:130px; padding: 6px 6px 0; }
+  .dist-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+  .dist-col .bar{ width: 70%; border-radius: 5px 5px 3px 3px; min-height:3px; }
+  .dist-col .n{ font-size:12px; font-weight:700; font-family:"IBM Plex Mono",monospace; }
+  .dist-col .lab{ font-size:10.5px; color:var(--ink-3); margin-top:2px; }
+
+  /* ---------- table ---------- */
+  .table-wrap{ overflow-x:auto; }
+  table.ledger{ width:100%; border-collapse: collapse; font-size:12.5px; min-width: 920px; }
+  table.ledger th{
+    text-align:left; padding: 9px 12px; border-bottom: 1.5px solid var(--border-strong);
+    color: var(--ink-3); font-weight:600; font-size:11px; letter-spacing:.02em; white-space:nowrap;
+    cursor:pointer; user-select:none; position: sticky; top:0; background: var(--surface);
+  }
+  table.ledger th .arrow{ opacity:.35; font-size:9px; margin-left:3px; }
+  table.ledger th.sorted .arrow{ opacity:1; color: var(--accent); }
+  table.ledger td{ padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align:middle; white-space:nowrap; }
+  table.ledger tbody tr{ cursor:pointer; }
+  table.ledger tbody tr:hover{ background: var(--surface-2); }
+  table.ledger tbody tr.selected{ background: var(--accent-soft); }
+  .grade-chip{
+    display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px;
+    font-weight:700; font-size:12px; color:#fff; font-family:"IBM Plex Mono",monospace;
+  }
+  .num-cell{ font-family:"IBM Plex Mono",monospace; text-align:right; }
+  .spark-cell svg{ display:block; }
+
+  footer{ margin-top: 36px; padding-top:16px; border-top:1px solid var(--border); color: var(--ink-3); font-size:11.5px; }
+
+  @media (max-width: 980px){
+    .kpi-grid{ grid-template-columns: repeat(2,1fr); }
+    .chart-grid{ grid-template-columns: 1fr; }
+    .rank-grid{ grid-template-columns: 1fr; }
+    .insight-row{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px){
+    body{ font-size: 13.5px; }
+    .wrap{ padding: 18px 14px 56px; }
+    .masthead{ gap: 14px; padding-bottom: 16px; margin-bottom: 20px; }
+    .masthead h1{ font-size: 21px; }
+    .masthead .sub{ font-size: 12.5px; max-width: 100%; }
+    .masthead .meta{ text-align: left; }
+    section{ margin-bottom: 24px; }
+    .section-head h2{ font-size: 15px; }
+    .kpi{ padding: 13px 14px; }
+    .kpi .value{ font-size: 20px; }
+    .insight{ padding: 12px 13px; }
+    .chart-card{ padding: 13px 14px 8px; }
+    .picker-row{ gap: 10px; }
+    select#coopSelect{ width: 100%; font-size: 14px; padding: 9px 32px 9px 12px; }
+    .info-strip{ gap: 12px 16px; font-size: 12px; width: 100%; }
+    .rank-item{ grid-template-columns: 20px 76px 1fr 54px; gap: 7px; }
+    .rank-item .val{ font-size: 11px; }
+    table.ledger{ font-size: 11.5px; }
+  }
+  @media (max-width: 420px){
+    .kpi-grid{ grid-template-columns: 1fr 1fr; }
+    .kpi:last-child{ grid-column: 1 / -1; }
+    .rank-item{ grid-template-columns: 18px 62px 1fr 50px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>유예조합 경영진단 대시보드</h1>
+      <div class="sub">적기시정조치 단계가 '유예'였던 농·축협 30개 조합(지정 이력 32건)의 2022년 4분기~2026년 1분기 자산건전성등급·연체율 추이를 조회합니다.</div>
+    </div>
+    <div class="meta">
+      <div class="chip"><span class="dot"></span>기준일 2026-03-31</div>
+      <div>경영상태평가 결과 추이 통합본 · 유예조합 목록 기준</div>
+    </div>
+  </div>
+
+  <section id="kpiSection">
+    <div class="section-head">
+      <h2><span class="idx">01</span>전체 현황</h2>
+      <div class="desc">2026년 1분기(최신) 기준</div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="insight-row" id="insightRow"></div>
+  </section>
+
+  <section id="aggSection">
+    <div class="section-head">
+      <h2><span class="idx">02</span>전체 평균 추이</h2>
+      <div class="desc">유예조합 30개 평균 · 음영은 조합 간 최소~최대 범위</div>
+    </div>
+    <div class="chart-grid">
+      <div class="card chart-card">
+        <div class="title">평균 연체율 추이</div>
+        <div class="caption">30개 조합 평균, 음영 = 최소·최대 범위</div>
+        <div class="chart-holder" id="aggRatioHolder"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="title">평균 자산건전성등급 추이</div>
+        <div class="caption">배경 음영 = 등급 구간(초록 1~2 · 황 3 · 적 4~5)</div>
+        <div class="chart-holder" id="aggGradeHolder"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="groupSection">
+    <div class="section-head">
+      <h2><span class="idx">03</span>진행중 · 해제 조합 비교</h2>
+      <div class="desc">현재 유예가 진행중인 조합과 이미 해제된 조합의 평균 추이 비교</div>
+    </div>
+    <div class="chart-grid">
+      <div class="card chart-card">
+        <div class="title">연체율 비교</div>
+        <div class="legend" id="legendRatioGroup"></div>
+        <div class="chart-holder" id="groupRatioHolder"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="title">자산건전성등급 비교</div>
+        <div class="legend" id="legendGradeGroup"></div>
+        <div class="chart-holder" id="groupGradeHolder"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="detailSection">
+    <div class="section-head">
+      <h2><span class="idx">04</span>조합별 조회</h2>
+      <div class="desc">조합을 선택하면 아래 추이·순위가 함께 바뀝니다</div>
+    </div>
+    <div class="card" style="padding:18px 20px;">
+      <div class="picker-row">
+        <select id="coopSelect"></select>
+        <span class="status-chip" id="statusChip"></span>
+        <div class="info-strip" id="infoStrip"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card" style="padding:4px 0 0;">
+          <div class="title" id="detailGradeTitle">자산건전성등급 추이</div>
+          <div class="chart-holder" id="detailGradeHolder"></div>
+        </div>
+        <div class="chart-card" style="padding:4px 0 0;">
+          <div class="title" id="detailRatioTitle">연체율 추이</div>
+          <div class="chart-holder" id="detailRatioHolder"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rankSection">
+    <div class="chart-grid rank-grid" style="align-items:stretch;">
+      <div class="card chart-card">
+        <div class="section-head" style="margin-bottom:8px;">
+          <h2><span class="idx">05</span>전체 순위</h2>
+          <div class="desc">2026년 1분기 연체율 높은 순 · 클릭하면 조합이 선택됩니다</div>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="section-head" style="margin-bottom:8px;">
+          <h2><span class="idx">06</span>등급 분포</h2>
+          <div class="desc">2026년 1분기 자산건전성등급 조합 수</div>
+        </div>
+        <div class="dist-row" id="distRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tableSection">
+    <div class="section-head">
+      <h2><span class="idx">07</span>전체 목록</h2>
+      <div class="desc">열 제목을 클릭하면 정렬됩니다 · 행을 클릭하면 조합이 선택됩니다</div>
+    </div>
+    <div class="card table-wrap">
+      <table class="ledger" id="ledgerTable">
+        <thead><tr>
+          <th data-k="name">조합명</th>
+          <th data-k="gubun">구분</th>
+          <th data-k="status_label">현재상태</th>
+          <th data-k="latest_grade">최신등급</th>
+          <th data-k="latest_ratio">최신 연체율<span class="arrow">▾</span></th>
+          <th data-k="delta">연체율 변화(22.12→26.3)</th>
+          <th data-k="n_events">재지정 횟수</th>
+          <th data-k="_spark">연체율 추이</th>
+        </tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    자산건전성등급·연체율(연체대출금비율)은 농협중앙회 경영상태평가 결과 추이 통합본(2022.12~2026.03, 14개 분기) 기준이며, 유예조합 범위는 적기시정조치 단계 '유예' 이력이 있는 조합 전체(현재 진행 13 · 해제 17)입니다. 북영덕농협은 2023년 1분기부터 사무소코드가 변경되어(715050→715049) 이어붙였습니다.
+  </footer>
+
+</div>
+
+<script id="dashboard-data" type="application/json">{"quarters": [{"sn": "2212", "label": "2022-12", "disp": "22'12"}, {"sn": "2303", "label": "2023-03", "disp": "23'03"}, {"sn": "2306", "label": "2023-06", "disp": "23'06"}, {"sn": "2309", "label": "2023-09", "disp": "23'09"}, {"sn": "2312", "label": "2023-12", "disp": "23'12"}, {"sn": "2403", "label": "2024-03", "disp": "24'03"}, {"sn": "2406", "label": "2024-06", "disp": "24'06"}, {"sn": "2409", "label": "2024-09", "disp": "24'09"}, {"sn": "2412", "label": "2024-12", "disp": "24'12"}, {"sn": "2503", "label": "2025-03", "disp": "25'03"}, {"sn": "2506", "label": "2025-06", "disp": "25'06"}, {"sn": "2509", "label": "2025-09", "disp": "25'09"}, {"sn": "2512", "label": "2025-12", "disp": "25'12"}, {"sn": "2603", "label": "2026-03", "disp": "26'03"}], "coops": [{"code": "204040", "gubun": "농협", "name": "와부농협", "region": "경기", "sigun": "남양주시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.31}, {"q": "2023-03", "grade": 1, "ratio": 3.25}, {"q": "2023-06", "grade": 2, "ratio": 5.43}, {"q": "2023-09", "grade": 2, "ratio": 6.26}, {"q": "2023-12", "grade": 2, "ratio": 6.49}, {"q": "2024-03", "grade": 3, "ratio": 8.44}, {"q": "2024-06", "grade": 3, "ratio": 8.72}, {"q": "2024-09", "grade": 3, "ratio": 9.37}, {"q": "2024-12", "grade": 3, "ratio": 8.02}, {"q": "2025-03", "grade": 3, "ratio": 9.51}, {"q": "2025-06", "grade": 3, "ratio": 9.51}, {"q": "2025-09", "grade": 3, "ratio": 10.54}, {"q": "2025-12", "grade": 3, "ratio": 8.74}, {"q": "2026-03", "grade": 4, "ratio": 11.28}], "latest_grade": 4, "latest_ratio": 11.28}, {"code": "233059", "gubun": "농협", "name": "호법농협", "region": "경기", "sigun": "이천시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.1}, {"q": "2023-03", "grade": 1, "ratio": 3.37}, {"q": "2023-06", "grade": 2, "ratio": 5.58}, {"q": "2023-09", "grade": 2, "ratio": 5.26}, {"q": "2023-12", "grade": 2, "ratio": 5.22}, {"q": "2024-03", "grade": 3, "ratio": 9.16}, {"q": "2024-06", "grade": 3, "ratio": 10.37}, {"q": "2024-09", "grade": 3, "ratio": 7.4}, {"q": "2024-12", "grade": 3, "ratio": 9.48}, {"q": "2025-03", "grade": 3, "ratio": 10}, {"q": "2025-06", "grade": 3, "ratio": 9.48}, {"q": "2025-09", "grade": 3, "ratio": 8.82}, {"q": "2025-12", "grade": 3, "ratio": 8.93}, {"q": "2026-03", "grade": 4, "ratio": 12.74}], "latest_grade": 4, "latest_ratio": 12.74}, {"code": "237134", "gubun": "농협", "name": "안성농협", "region": "경기", "sigun": "안성시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 1.58}, {"q": "2023-03", "grade": 1, "ratio": 2.51}, {"q": "2023-06", "grade": 1, "ratio": 3.53}, {"q": "2023-09", "grade": 2, "ratio": 4.41}, {"q": "2023-12", "grade": 2, "ratio": 4.78}, {"q": "2024-03", "grade": 3, "ratio": 7.03}, {"q": "2024-06", "grade": 3, "ratio": 8.02}, {"q": "2024-09", "grade": 3, "ratio": 7.21}, {"q": "2024-12", "grade": 3, "ratio": 8.13}, {"q": "2025-03", "grade": 3, "ratio": 9.84}, {"q": "2025-06", "grade": 3, "ratio": 9.84}, {"q": "2025-09", "grade": 3, "ratio": 9.66}, {"q": "2025-12", "grade": 4, "ratio": 9.88}, {"q": "2026-03", "grade": 3, "ratio": 8.23}], "latest_grade": 3, "latest_ratio": 8.23}, {"code": "335041", "gubun": "농협", "name": "도계농협", "region": "강원", "sigun": "삼척시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.89}, {"q": "2023-03", "grade": 1, "ratio": 0.94}, {"q": "2023-06", "grade": 1, "ratio": 2.96}, {"q": "2023-09", "grade": 1, "ratio": 3.64}, {"q": "2023-12", "grade": 1, "ratio": 2.49}, {"q": "2024-03", "grade": 2, "ratio": 6.89}, {"q": "2024-06", "grade": 3, "ratio": 10}, {"q": "2024-09", "grade": 3, "ratio": 8.96}, {"q": "2024-12", "grade": 3, "ratio": 8.36}, {"q": "2025-03", "grade": 2, "ratio": 4.4}, {"q": "2025-06", "grade": 3, "ratio": 8.06}, {"q": "2025-09", "grade": 3, "ratio": 9.77}, {"q": "2025-12", "grade": 3, "ratio": 5.91}, {"q": "2026-03", "grade": 4, "ratio": 8.37}], "latest_grade": 4, "latest_ratio": 8.37}, {"code": "413044", "gubun": "농협", "name": "군자농협", "region": "충북", "sigun": "괴산군지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.22}, {"q": "2023-03", "grade": 1, "ratio": 5.58}, {"q": "2023-06", "grade": 2, "ratio": 5.82}, {"q": "2023-09", "grade": 3, "ratio": 5.8}, {"q": "2023-12", "grade": 3, "ratio": 11.61}, {"q": "2024-03", "grade": 4, "ratio": 12.57}, {"q": "2024-06", "grade": 4, "ratio": 12.03}, {"q": "2024-09", "grade": 4, "ratio": 12.46}, {"q": "2024-12", "grade": 3, "ratio": 10.2}, {"q": "2025-03", "grade": 4, "ratio": 13.06}, {"q": "2025-06", "grade": 3, "ratio": 9.99}, {"q": "2025-09", "grade": 3, "ratio": 10.47}, {"q": "2025-12", "grade": 3, "ratio": 10.04}, {"q": "2026-03", "grade": 4, "ratio": 11.43}], "latest_grade": 4, "latest_ratio": 11.43}, {"code": "413077", "gubun": "농협", "name": "불정농협", "region": "충북", "sigun": "괴산군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-06-20", "last_designate": "2025-06-20", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.2}, {"q": "2023-03", "grade": 1, "ratio": 4.14}, {"q": "2023-06", "grade": 2, "ratio": 8.11}, {"q": "2023-09", "grade": 2, "ratio": 6.83}, {"q": "2023-12", "grade": 3, "ratio": 7.9}, {"q": "2024-03", "grade": 3, "ratio": 7.66}, {"q": "2024-06", "grade": 3, "ratio": 9.31}, {"q": "2024-09", "grade": 3, "ratio": 11.93}, {"q": "2024-12", "grade": 3, "ratio": 11.54}, {"q": "2025-03", "grade": 4, "ratio": 13.34}, {"q": "2025-06", "grade": 3, "ratio": 11.23}, {"q": "2025-09", "grade": 3, "ratio": 10.77}, {"q": "2025-12", "grade": 3, "ratio": 10.19}, {"q": "2026-03", "grade": 3, "ratio": 10.2}], "latest_grade": 3, "latest_ratio": 10.2}, {"code": "415079", "gubun": "농협", "name": "금왕농협", "region": "충북", "sigun": "음성군지부", "active": false, "status_label": "해제됨", "first_agree": "2024-09-05", "last_designate": "2024-09-05", "last_release": "2025-06-20", "n_events": 1, "series": [{"q": "2022-12", "grade": 2, "ratio": 6.53}, {"q": "2023-03", "grade": 2, "ratio": 7.1}, {"q": "2023-06", "grade": 3, "ratio": 10.15}, {"q": "2023-09", "grade": 3, "ratio": 11.26}, {"q": "2023-12", "grade": 2, "ratio": 9.89}, {"q": "2024-03", "grade": 3, "ratio": 8.44}, {"q": "2024-06", "grade": 4, "ratio": 12.32}, {"q": "2024-09", "grade": 3, "ratio": 11.4}, {"q": "2024-12", "grade": 3, "ratio": 9.9}, {"q": "2025-03", "grade": 3, "ratio": 11.24}, {"q": "2025-06", "grade": 3, "ratio": 7.71}, {"q": "2025-09", "grade": 3, "ratio": 7.24}, {"q": "2025-12", "grade": 3, "ratio": 8.27}, {"q": "2026-03", "grade": 3, "ratio": 8.05}], "latest_grade": 3, "latest_ratio": 8.05}, {"code": "453091", "gubun": "농협", "name": "대전진잠농협", "region": "대전", "sigun": "대전본부", "active": false, "status_label": "해제됨", "first_agree": "2025-04-22", "last_designate": "2025-04-22", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.37}, {"q": "2023-03", "grade": 1, "ratio": 2.08}, {"q": "2023-06", "grade": 1, "ratio": 3.75}, {"q": "2023-09", "grade": 2, "ratio": 4.74}, {"q": "2023-12", "grade": 2, "ratio": 4.64}, {"q": "2024-03", "grade": 3, "ratio": 8.54}, {"q": "2024-06", "grade": 3, "ratio": 10.04}, {"q": "2024-09", "grade": 3, "ratio": 10.27}, {"q": "2024-12", "grade": 1, "ratio": 1.11}, {"q": "2025-03", "grade": 1, "ratio": 2.1}, {"q": "2025-06", "grade": 1, "ratio": 2.33}, {"q": "2025-09", "grade": 2, "ratio": 3.67}, {"q": "2025-12", "grade": 2, "ratio": 2.08}, {"q": "2026-03", "grade": 1, "ratio": 3.01}], "latest_grade": 1, "latest_ratio": 3.01}, {"code": "483078", "gubun": "농협", "name": "영인농협", "region": "충남", "sigun": "아산시지부", "active": false, "status_label": "해제됨", "first_agree": "2025-10-31", "last_designate": "2025-10-31", "last_release": "2026-04-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.25}, {"q": "2023-03", "grade": 1, "ratio": 1.9}, {"q": "2023-06", "grade": 1, "ratio": 0.21}, {"q": "2023-09", "grade": 1, "ratio": 0.18}, {"q": "2023-12", "grade": 2, "ratio": 4.1}, {"q": "2024-03", "grade": 2, "ratio": 5.86}, {"q": "2024-06", "grade": 3, "ratio": 8.57}, {"q": "2024-09", "grade": 3, "ratio": 8.45}, {"q": "2024-12", "grade": 2, "ratio": 5.08}, {"q": "2025-03", "grade": 2, "ratio": 8.14}, {"q": "2025-06", "grade": 3, "ratio": 7.28}, {"q": "2025-09", "grade": 4, "ratio": 13.9}, {"q": "2025-12", "grade": 3, "ratio": 10.7}, {"q": "2026-03", "grade": 3, "ratio": 8.73}], "latest_grade": 3, "latest_ratio": 8.73}, {"code": "483126", "gubun": "농협", "name": "염치농협", "region": "충남", "sigun": "아산시지부", "active": false, "status_label": "해제됨", "first_agree": "2024-10-30", "last_designate": "2024-10-30", "last_release": "2025-08-28", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.75}, {"q": "2023-03", "grade": 1, "ratio": 2.41}, {"q": "2023-06", "grade": 1, "ratio": 4.05}, {"q": "2023-09", "grade": 2, "ratio": 4.22}, {"q": "2023-12", "grade": 2, "ratio": 6.24}, {"q": "2024-03", "grade": 2, "ratio": 6.4}, {"q": "2024-06", "grade": 3, "ratio": 14.38}, {"q": "2024-09", "grade": 4, "ratio": 12.85}, {"q": "2024-12", "grade": 3, "ratio": 9.49}, {"q": "2025-03", "grade": 3, "ratio": 11.62}, {"q": "2025-06", "grade": 3, "ratio": 11.83}, {"q": "2025-09", "grade": 4, "ratio": 14.5}, {"q": "2025-12", "grade": 4, "ratio": 12.79}, {"q": "2026-03", "grade": 4, "ratio": 13.25}], "latest_grade": 4, "latest_ratio": 13.25}, {"code": "501814", "gubun": "농협", "name": "전주원예농협", "region": "전북", "sigun": "전북본부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.99}, {"q": "2023-03", "grade": 1, "ratio": 2.31}, {"q": "2023-06", "grade": 1, "ratio": 2.65}, {"q": "2023-09", "grade": 1, "ratio": 2.65}, {"q": "2023-12", "grade": 2, "ratio": 2.96}, {"q": "2024-03", "grade": 1, "ratio": 2.28}, {"q": "2024-06", "grade": 2, "ratio": 2.98}, {"q": "2024-09", "grade": 2, "ratio": 2.88}, {"q": "2024-12", "grade": 2, "ratio": 3.85}, {"q": "2025-03", "grade": 2, "ratio": 6.42}, {"q": "2025-06", "grade": 3, "ratio": 8.48}, {"q": "2025-09", "grade": 3, "ratio": 9.5}, {"q": "2025-12", "grade": 4, "ratio": 8.74}, {"q": "2026-03", "grade": 3, "ratio": 7.77}], "latest_grade": 3, "latest_ratio": 7.77}, {"code": "503064", "gubun": "농협", "name": "부귀농협", "region": "전북", "sigun": "진안군지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.24}, {"q": "2023-03", "grade": 1, "ratio": 2.34}, {"q": "2023-06", "grade": 1, "ratio": 2.73}, {"q": "2023-09", "grade": 2, "ratio": 2.29}, {"q": "2023-12", "grade": 2, "ratio": 3.41}, {"q": "2024-03", "grade": 2, "ratio": 4.45}, {"q": "2024-06", "grade": 2, "ratio": 4.58}, {"q": "2024-09", "grade": 2, "ratio": 5.01}, {"q": "2024-12", "grade": 3, "ratio": 6.29}, {"q": "2025-03", "grade": 3, "ratio": 9.77}, {"q": "2025-06", "grade": 3, "ratio": 8.79}, {"q": "2025-09", "grade": 3, "ratio": 8.85}, {"q": "2025-12", "grade": 3, "ratio": 8.49}, {"q": "2026-03", "grade": 4, "ratio": 9.42}], "latest_grade": 4, "latest_ratio": 9.42}, {"code": "527097", "gubun": "농협", "name": "대야농협", "region": "전북", "sigun": "군산시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.96}, {"q": "2023-03", "grade": 2, "ratio": 9.7}, {"q": "2023-06", "grade": 2, "ratio": 6.93}, {"q": "2023-09", "grade": 2, "ratio": 5.71}, {"q": "2023-12", "grade": 2, "ratio": 5.85}, {"q": "2024-03", "grade": 2, "ratio": 5.23}, {"q": "2024-06", "grade": 2, "ratio": 5.88}, {"q": "2024-09", "grade": 3, "ratio": 8.74}, {"q": "2024-12", "grade": 3, "ratio": 7.98}, {"q": "2025-03", "grade": 3, "ratio": 9.23}, {"q": "2025-06", "grade": 3, "ratio": 9.91}, {"q": "2025-09", "grade": 3, "ratio": 9.61}, {"q": "2025-12", "grade": 4, "ratio": 10.94}, {"q": "2026-03", "grade": 3, "ratio": 11.01}], "latest_grade": 3, "latest_ratio": 11.01}, {"code": "617062", "gubun": "농협", "name": "두원농협", "region": "전남", "sigun": "고흥군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-10-31", "last_designate": "2025-10-31", "last_release": "2026-04-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 3.33}, {"q": "2023-03", "grade": 1, "ratio": 3.24}, {"q": "2023-06", "grade": 1, "ratio": 3.09}, {"q": "2023-09", "grade": 1, "ratio": 3.17}, {"q": "2023-12", "grade": 1, "ratio": 4.69}, {"q": "2024-03", "grade": 1, "ratio": 2.27}, {"q": "2024-06", "grade": 2, "ratio": 4.81}, {"q": "2024-09", "grade": 2, "ratio": 6.68}, {"q": "2024-12", "grade": 1, "ratio": 1.64}, {"q": "2025-03", "grade": 2, "ratio": 6.05}, {"q": "2025-06", "grade": 3, "ratio": 8.25}, {"q": "2025-09", "grade": 4, "ratio": 12.44}, {"q": "2025-12", "grade": 3, "ratio": 7.17}, {"q": "2026-03", "grade": 3, "ratio": 8.11}], "latest_grade": 3, "latest_ratio": 8.11}, {"code": "705046", "gubun": "농협", "name": "새의성농협", "region": "경북", "sigun": "의성군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-08-28", "last_designate": "2025-08-28", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 1.93}, {"q": "2023-03", "grade": 1, "ratio": 4.88}, {"q": "2023-06", "grade": 2, "ratio": 4.85}, {"q": "2023-09", "grade": 2, "ratio": 5.13}, {"q": "2023-12", "grade": 2, "ratio": 5.22}, {"q": "2024-03", "grade": 2, "ratio": 7.96}, {"q": "2024-06", "grade": 3, "ratio": 9.26}, {"q": "2024-09", "grade": 3, "ratio": 9.11}, {"q": "2024-12", "grade": 3, "ratio": 9.85}, {"q": "2025-03", "grade": 3, "ratio": 10.3}, {"q": "2025-06", "grade": 4, "ratio": 11.79}, {"q": "2025-09", "grade": 3, "ratio": 9.45}, {"q": "2025-12", "grade": 3, "ratio": 9.48}, {"q": "2026-03", "grade": 3, "ratio": 9.31}], "latest_grade": 3, "latest_ratio": 9.31}, {"code": "715050", "gubun": "농협", "name": "북영덕농협", "region": "경북", "sigun": "영덕군지부", "active": false, "status_label": "해제됨", "first_agree": "2022-11-03", "last_designate": "2022-11-03", "last_release": "2023-02-21", "n_events": 1, "series": [{"q": "2022-12", "grade": 3, "ratio": 11.81}, {"q": "2023-03", "grade": 3, "ratio": 8}, {"q": "2023-06", "grade": 3, "ratio": 9.1}, {"q": "2023-09", "grade": 3, "ratio": 9.41}, {"q": "2023-12", "grade": 3, "ratio": 9.24}, {"q": "2024-03", "grade": 2, "ratio": 5.54}, {"q": "2024-06", "grade": 3, "ratio": 8.28}, {"q": "2024-09", "grade": 3, "ratio": 9.79}, {"q": "2024-12", "grade": 3, "ratio": 9.14}, {"q": "2025-03", "grade": 3, "ratio": 8.83}, {"q": "2025-06", "grade": 3, "ratio": 8.44}, {"q": "2025-09", "grade": 3, "ratio": 7.86}, {"q": "2025-12", "grade": 3, "ratio": 8.73}, {"q": "2026-03", "grade": 3, "ratio": 7.12}], "latest_grade": 3, "latest_ratio": 7.12}, {"code": "733098", "gubun": "농협", "name": "대가농협", "region": "경북", "sigun": "성주군지부", "active": false, "status_label": "해제됨", "first_agree": "2023-06-26", "last_designate": "2025-06-20", "last_release": "2026-02-27", "n_events": 2, "series": [{"q": "2022-12", "grade": 3, "ratio": 9.34}, {"q": "2023-03", "grade": 4, "ratio": 11.75}, {"q": "2023-06", "grade": 3, "ratio": 10.34}, {"q": "2023-09", "grade": 4, "ratio": 12.81}, {"q": "2023-12", "grade": 3, "ratio": 11.25}, {"q": "2024-03", "grade": 3, "ratio": 10.82}, {"q": "2024-06", "grade": 3, "ratio": 11.22}, {"q": "2024-09", "grade": 3, "ratio": 9.41}, {"q": "2024-12", "grade": 3, "ratio": 10.69}, {"q": "2025-03", "grade": 4, "ratio": 13.85}, {"q": "2025-06", "grade": 4, "ratio": 14.82}, {"q": "2025-09", "grade": 3, "ratio": 9.37}, {"q": "2025-12", "grade": 3, "ratio": 9.35}, {"q": "2026-03", "grade": 2, "ratio": 6.67}], "latest_grade": 2, "latest_ratio": 6.67}, {"code": "733113", "gubun": "농협", "name": "서부농협", "region": "경북", "sigun": "성주군지부", "active": true, "status_label": "유예 진행중", "first_agree": "2025-08-28", "last_designate": "2026-04-30", "last_release": "", "n_events": 2, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.03}, {"q": "2023-03", "grade": 1, "ratio": 0.55}, {"q": "2023-06", "grade": 1, "ratio": 3.06}, {"q": "2023-09", "grade": 1, "ratio": 1.82}, {"q": "2023-12", "grade": 1, "ratio": 1.9}, {"q": "2024-03", "grade": 1, "ratio": 2.65}, {"q": "2024-06", "grade": 1, "ratio": 4.83}, {"q": "2024-09", "grade": 2, "ratio": 7.5}, {"q": "2024-12", "grade": 3, "ratio": 9.04}, {"q": "2025-03", "grade": 3, "ratio": 11.96}, {"q": "2025-06", "grade": 4, "ratio": 12.04}, {"q": "2025-09", "grade": 3, "ratio": 10.58}, {"q": "2025-12", "grade": 3, "ratio": 11.69}, {"q": "2026-03", "grade": 4, "ratio": 12.89}], "latest_grade": 4, "latest_ratio": 12.89}, {"code": "735089", "gubun": "농협", "name": "북삼농협", "region": "경북", "sigun": "칠곡군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-10-31", "last_designate": "2025-10-31", "last_release": "2026-04-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.3}, {"q": "2023-03", "grade": 2, "ratio": 3.51}, {"q": "2023-06", "grade": 1, "ratio": 3.81}, {"q": "2023-09", "grade": 2, "ratio": 5.37}, {"q": "2023-12", "grade": 2, "ratio": 5.76}, {"q": "2024-03", "grade": 3, "ratio": 10.22}, {"q": "2024-06", "grade": 3, "ratio": 8.32}, {"q": "2024-09", "grade": 3, "ratio": 8.44}, {"q": "2024-12", "grade": 3, "ratio": 7.29}, {"q": "2025-03", "grade": 3, "ratio": 7.8}, {"q": "2025-06", "grade": 3, "ratio": 9.09}, {"q": "2025-09", "grade": 4, "ratio": 9.21}, {"q": "2025-12", "grade": 3, "ratio": 8.56}, {"q": "2026-03", "grade": 3, "ratio": 9.95}], "latest_grade": 3, "latest_ratio": 9.95}, {"code": "737025", "gubun": "농협", "name": "남김천농협", "region": "경북", "sigun": "김천시지부", "active": false, "status_label": "해제됨", "first_agree": "2023-08-31", "last_designate": "2023-08-31", "last_release": "2026-06-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 2, "ratio": 5.98}, {"q": "2023-03", "grade": 2, "ratio": 6.08}, {"q": "2023-06", "grade": 5, "ratio": 30.74}, {"q": "2023-09", "grade": 5, "ratio": 31.29}, {"q": "2023-12", "grade": 4, "ratio": 28.34}, {"q": "2024-03", "grade": 4, "ratio": 29.36}, {"q": "2024-06", "grade": 5, "ratio": 25.96}, {"q": "2024-09", "grade": 4, "ratio": 19.14}, {"q": "2024-12", "grade": 4, "ratio": 17.44}, {"q": "2025-03", "grade": 4, "ratio": 15.53}, {"q": "2025-06", "grade": 4, "ratio": 14.41}, {"q": "2025-09", "grade": 3, "ratio": 11.67}, {"q": "2025-12", "grade": 3, "ratio": 11.29}, {"q": "2026-03", "grade": 3, "ratio": 9.6}], "latest_grade": 3, "latest_ratio": 9.6}, {"code": "741099", "gubun": "농협", "name": "고아농협", "region": "경북", "sigun": "구미시지부", "active": false, "status_label": "해제됨", "first_agree": "2025-10-31", "last_designate": "2025-10-31", "last_release": "2026-04-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 1.73}, {"q": "2023-03", "grade": 2, "ratio": 5.59}, {"q": "2023-06", "grade": 2, "ratio": 6.04}, {"q": "2023-09", "grade": 2, "ratio": 6.35}, {"q": "2023-12", "grade": 2, "ratio": 5.42}, {"q": "2024-03", "grade": 2, "ratio": 7.07}, {"q": "2024-06", "grade": 3, "ratio": 7.3}, {"q": "2024-09", "grade": 3, "ratio": 7.45}, {"q": "2024-12", "grade": 3, "ratio": 7.28}, {"q": "2025-03", "grade": 3, "ratio": 10.55}, {"q": "2025-06", "grade": 3, "ratio": 10.09}, {"q": "2025-09", "grade": 4, "ratio": 9.66}, {"q": "2025-12", "grade": 3, "ratio": 8.25}, {"q": "2026-03", "grade": 3, "ratio": 9.43}], "latest_grade": 3, "latest_ratio": 9.43}, {"code": "801191", "gubun": "농협", "name": "진주북부농협", "region": "경남", "sigun": "진주시지부", "active": false, "status_label": "해제됨", "first_agree": "2024-10-30", "last_designate": "2024-10-30", "last_release": "2025-08-28", "n_events": 1, "series": [{"q": "2022-12", "grade": 2, "ratio": 7.37}, {"q": "2023-03", "grade": 3, "ratio": 8.42}, {"q": "2023-06", "grade": 2, "ratio": 7.51}, {"q": "2023-09", "grade": 3, "ratio": 9.04}, {"q": "2023-12", "grade": 2, "ratio": 7.16}, {"q": "2024-03", "grade": 3, "ratio": 9.41}, {"q": "2024-06", "grade": 3, "ratio": 10.02}, {"q": "2024-09", "grade": 4, "ratio": 11.91}, {"q": "2024-12", "grade": 3, "ratio": 8.41}, {"q": "2025-03", "grade": 4, "ratio": 14.25}, {"q": "2025-06", "grade": 3, "ratio": 10.25}, {"q": "2025-09", "grade": 3, "ratio": 9.87}, {"q": "2025-12", "grade": 3, "ratio": 11.25}, {"q": "2026-03", "grade": 3, "ratio": 7.98}], "latest_grade": 3, "latest_ratio": 7.98}, {"code": "801819", "gubun": "농협", "name": "진주원예농협", "region": "경남", "sigun": "경남본부", "active": true, "status_label": "유예 진행중", "first_agree": "2024-10-30", "last_designate": "2024-10-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.68}, {"q": "2023-03", "grade": 2, "ratio": 4.74}, {"q": "2023-06", "grade": 2, "ratio": 5.9}, {"q": "2023-09", "grade": 2, "ratio": 7.62}, {"q": "2023-12", "grade": 2, "ratio": 7.72}, {"q": "2024-03", "grade": 3, "ratio": 9.63}, {"q": "2024-06", "grade": 3, "ratio": 11.01}, {"q": "2024-09", "grade": 4, "ratio": 13.1}, {"q": "2024-12", "grade": 4, "ratio": 14.9}, {"q": "2025-03", "grade": 4, "ratio": 16.43}, {"q": "2025-06", "grade": 4, "ratio": 15.97}, {"q": "2025-09", "grade": 5, "ratio": 17.98}, {"q": "2025-12", "grade": 5, "ratio": 16.93}, {"q": "2026-03", "grade": 4, "ratio": 15.15}], "latest_grade": 4, "latest_ratio": 15.15}, {"code": "817086", "gubun": "농협", "name": "진영농협", "region": "경남", "sigun": "김해시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.2}, {"q": "2023-03", "grade": 1, "ratio": 2.22}, {"q": "2023-06", "grade": 2, "ratio": 3.53}, {"q": "2023-09", "grade": 2, "ratio": 4.03}, {"q": "2023-12", "grade": 3, "ratio": 4.71}, {"q": "2024-03", "grade": 2, "ratio": 7.56}, {"q": "2024-06", "grade": 3, "ratio": 7.62}, {"q": "2024-09", "grade": 3, "ratio": 8.81}, {"q": "2024-12", "grade": 3, "ratio": 9.96}, {"q": "2025-03", "grade": 3, "ratio": 8.36}, {"q": "2025-06", "grade": 3, "ratio": 10.21}, {"q": "2025-09", "grade": 3, "ratio": 11.8}, {"q": "2025-12", "grade": 4, "ratio": 9.92}, {"q": "2026-03", "grade": 4, "ratio": 10.43}], "latest_grade": 4, "latest_ratio": 10.43}, {"code": "817101", "gubun": "농협", "name": "한림농협", "region": "경남", "sigun": "김해시지부", "active": false, "status_label": "해제됨", "first_agree": "2025-06-20", "last_designate": "2025-06-20", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 3.13}, {"q": "2023-03", "grade": 2, "ratio": 4.79}, {"q": "2023-06", "grade": 2, "ratio": 5.24}, {"q": "2023-09", "grade": 2, "ratio": 3.26}, {"q": "2023-12", "grade": 1, "ratio": 1.13}, {"q": "2024-03", "grade": 2, "ratio": 3.43}, {"q": "2024-06", "grade": 2, "ratio": 4.35}, {"q": "2024-09", "grade": 3, "ratio": 6.36}, {"q": "2024-12", "grade": 3, "ratio": 8.71}, {"q": "2025-03", "grade": 4, "ratio": 11.38}, {"q": "2025-06", "grade": 3, "ratio": 10.71}, {"q": "2025-09", "grade": 3, "ratio": 9.64}, {"q": "2025-12", "grade": 3, "ratio": 7.26}, {"q": "2026-03", "grade": 3, "ratio": 6.49}], "latest_grade": 3, "latest_ratio": 6.49}, {"code": "825032", "gubun": "농협", "name": "둔덕농협", "region": "경남", "sigun": "거제시지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 2, "ratio": 7.22}, {"q": "2023-03", "grade": 3, "ratio": 6.74}, {"q": "2023-06", "grade": 2, "ratio": 7.55}, {"q": "2023-09", "grade": 2, "ratio": 7.09}, {"q": "2023-12", "grade": 2, "ratio": 6.22}, {"q": "2024-03", "grade": 2, "ratio": 7.81}, {"q": "2024-06", "grade": 2, "ratio": 7.48}, {"q": "2024-09", "grade": 3, "ratio": 8.63}, {"q": "2024-12", "grade": 2, "ratio": 6.19}, {"q": "2025-03", "grade": 3, "ratio": 8.59}, {"q": "2025-06", "grade": 3, "ratio": 8.78}, {"q": "2025-09", "grade": 3, "ratio": 8.81}, {"q": "2025-12", "grade": 3, "ratio": 9.06}, {"q": "2026-03", "grade": 4, "ratio": 10.4}], "latest_grade": 4, "latest_ratio": 10.4}, {"code": "833055", "gubun": "농협", "name": "지리산청학농협", "region": "경남", "sigun": "하동군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-08-28", "last_designate": "2025-08-28", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 2.07}, {"q": "2023-03", "grade": 1, "ratio": 5.27}, {"q": "2023-06", "grade": 2, "ratio": 5.93}, {"q": "2023-09", "grade": 2, "ratio": 7.53}, {"q": "2023-12", "grade": 2, "ratio": 7.57}, {"q": "2024-03", "grade": 3, "ratio": 9.43}, {"q": "2024-06", "grade": 3, "ratio": 11.44}, {"q": "2024-09", "grade": 3, "ratio": 8.7}, {"q": "2024-12", "grade": 2, "ratio": 7.73}, {"q": "2025-03", "grade": 3, "ratio": 11.52}, {"q": "2025-06", "grade": 4, "ratio": 10.15}, {"q": "2025-09", "grade": 3, "ratio": 7.77}, {"q": "2025-12", "grade": 3, "ratio": 8.14}, {"q": "2026-03", "grade": 3, "ratio": 11.93}], "latest_grade": 3, "latest_ratio": 11.93}, {"code": "841056", "gubun": "농협", "name": "동거창농협", "region": "경남", "sigun": "거창군지부", "active": true, "status_label": "유예 진행중", "first_agree": "2026-04-30", "last_designate": "2026-04-30", "last_release": "", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 3.41}, {"q": "2023-03", "grade": 1, "ratio": 3.7}, {"q": "2023-06", "grade": 2, "ratio": 6.3}, {"q": "2023-09", "grade": 2, "ratio": 6.79}, {"q": "2023-12", "grade": 2, "ratio": 4.97}, {"q": "2024-03", "grade": 2, "ratio": 6.03}, {"q": "2024-06", "grade": 3, "ratio": 9.87}, {"q": "2024-09", "grade": 3, "ratio": 7.65}, {"q": "2024-12", "grade": 2, "ratio": 3.84}, {"q": "2025-03", "grade": 3, "ratio": 7.02}, {"q": "2025-06", "grade": 3, "ratio": 6.87}, {"q": "2025-09", "grade": 3, "ratio": 7.97}, {"q": "2025-12", "grade": 3, "ratio": 8.04}, {"q": "2026-03", "grade": 4, "ratio": 10.37}], "latest_grade": 4, "latest_ratio": 10.37}, {"code": "843162", "gubun": "농협", "name": "합천농협", "region": "경남", "sigun": "합천군지부", "active": false, "status_label": "해제됨", "first_agree": "2025-08-28", "last_designate": "2025-08-28", "last_release": "2026-02-27", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.45}, {"q": "2023-03", "grade": 1, "ratio": 2.23}, {"q": "2023-06", "grade": 1, "ratio": 3.82}, {"q": "2023-09", "grade": 1, "ratio": 2.73}, {"q": "2023-12", "grade": 1, "ratio": 1.36}, {"q": "2024-03", "grade": 1, "ratio": 3.67}, {"q": "2024-06", "grade": 2, "ratio": 4.04}, {"q": "2024-09", "grade": 2, "ratio": 5.74}, {"q": "2024-12", "grade": 2, "ratio": 6.13}, {"q": "2025-03", "grade": 3, "ratio": 10.43}, {"q": "2025-06", "grade": 4, "ratio": 12.63}, {"q": "2025-09", "grade": 3, "ratio": 11.41}, {"q": "2025-12", "grade": 3, "ratio": 10.73}, {"q": "2026-03", "grade": 3, "ratio": 10.9}], "latest_grade": 3, "latest_ratio": 10.9}, {"code": "901099", "gubun": "농협", "name": "김녕농협", "region": "제주", "sigun": "제주시지부", "active": false, "status_label": "해제됨", "first_agree": "2025-10-31", "last_designate": "2025-10-31", "last_release": "2026-04-30", "n_events": 1, "series": [{"q": "2022-12", "grade": 1, "ratio": 0.55}, {"q": "2023-03", "grade": 1, "ratio": 3.26}, {"q": "2023-06", "grade": 1, "ratio": 3}, {"q": "2023-09", "grade": 2, "ratio": 4.21}, {"q": "2023-12", "grade": 2, "ratio": 5.19}, {"q": "2024-03", "grade": 3, "ratio": 9.22}, {"q": "2024-06", "grade": 2, "ratio": 6.1}, {"q": "2024-09", "grade": 3, "ratio": 7.65}, {"q": "2024-12", "grade": 3, "ratio": 7.96}, {"q": "2025-03", "grade": 3, "ratio": 9.61}, {"q": "2025-06", "grade": 3, "ratio": 8.79}, {"q": "2025-09", "grade": 4, "ratio": 11.05}, {"q": "2025-12", "grade": 3, "ratio": 8.23}, {"q": "2026-03", "grade": 3, "ratio": 8.66}], "latest_grade": 3, "latest_ratio": 8.66}], "agg": [{"q": "2022-12", "disp": "22'12", "avg_grade": 1.27, "avg_ratio": 3.03, "min_ratio": 0.03, "max_ratio": 11.81, "pct_high_risk": 0.0}, {"q": "2023-03", "disp": "23'03", "avg_grade": 1.53, "avg_ratio": 4.42, "min_ratio": 0.55, "max_ratio": 11.75, "pct_high_risk": 3.3}, {"q": "2023-06", "disp": "23'06", "avg_grade": 1.8, "avg_ratio": 6.06, "min_ratio": 0.21, "max_ratio": 30.74, "pct_high_risk": 3.3}, {"q": "2023-09", "disp": "23'09", "avg_grade": 2.1, "avg_ratio": 6.36, "min_ratio": 0.18, "max_ratio": 31.29, "pct_high_risk": 6.7}, {"q": "2023-12", "disp": "23'12", "avg_grade": 2.07, "avg_ratio": 6.45, "min_ratio": 1.13, "max_ratio": 28.34, "pct_high_risk": 3.3}, {"q": "2024-03", "disp": "24'03", "avg_grade": 2.4, "avg_ratio": 7.83, "min_ratio": 2.27, "max_ratio": 29.36, "pct_high_risk": 6.7}, {"q": "2024-06", "disp": "24'06", "avg_grade": 2.8, "avg_ratio": 8.97, "min_ratio": 2.98, "max_ratio": 25.96, "pct_high_risk": 10.0}, {"q": "2024-09", "disp": "24'09", "avg_grade": 3.0, "avg_ratio": 9.1, "min_ratio": 2.88, "max_ratio": 19.14, "pct_high_risk": 16.7}, {"q": "2024-12", "disp": "24'12", "avg_grade": 2.73, "avg_ratio": 8.19, "min_ratio": 1.11, "max_ratio": 17.44, "pct_high_risk": 6.7}, {"q": "2025-03", "disp": "25'03", "avg_grade": 3.03, "avg_ratio": 10.04, "min_ratio": 2.1, "max_ratio": 16.43, "pct_high_risk": 23.3}, {"q": "2025-06", "disp": "25'06", "avg_grade": 3.17, "avg_ratio": 9.92, "min_ratio": 2.33, "max_ratio": 15.97, "pct_high_risk": 23.3}, {"q": "2025-09", "disp": "25'09", "avg_grade": 3.23, "avg_ratio": 10.13, "min_ratio": 3.67, "max_ratio": 17.98, "pct_high_risk": 23.3}, {"q": "2025-12", "disp": "25'12", "avg_grade": 3.2, "avg_ratio": 9.33, "min_ratio": 2.08, "max_ratio": 16.93, "pct_high_risk": 20.0}, {"q": "2026-03", "disp": "26'03", "avg_grade": 3.27, "avg_ratio": 9.63, "min_ratio": 3.01, "max_ratio": 15.15, "pct_high_risk": 36.7}]}</script>
+<script>
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+  var Q = DATA.quarters;           // [{sn,label,disp}]
+  var COOPS = DATA.coops;          // [{code,name,gubun,active,status_label,series:[{q,grade,ratio}],...}]
+  var AGG = DATA.agg;              // [{q,disp,avg_grade,avg_ratio,min_ratio,max_ratio,pct_high_risk}]
+  var N = Q.length;
+  var cs = getComputedStyle(document.documentElement);
+  function tok(name){ return cs.getPropertyValue(name).trim(); }
+
+  var GRADE_COLORS = ['', '--grade-1','--grade-2','--grade-3','--grade-4','--grade-5'];
+  function gradeColor(g){ return tok(GRADE_COLORS[Math.max(1,Math.min(5,Math.round(g)))]); }
+  function fmt1(v){ return (Math.round(v*10)/10).toFixed(1); }
+  function fmt2(v){ return (Math.round(v*100)/100).toFixed(2); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  var selectedCode = COOPS[0].code;
+
+  /* ============================================================
+     Generic SVG line-chart engine
+     ============================================================ */
+  function buildLineChart(holder, opts){
+    // opts: { series:[{name,color,values:[..N]}], band:{min:[],max:[],color}, xLabels:[..N],
+    //         yMin,yMax, yFormat, zones:[{from,to,color}], height }
+    var measuredW = holder.clientWidth;
+    var W = (measuredW && measuredW > 40) ? measuredW : 560;
+    var H = opts.height || 190;
+    var padL = 30, padR = 12, padT = 10, padB = 20;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+
+    var yMin = opts.yMin, yMax = opts.yMax;
+    if (yMin === undefined || yMax === undefined){
+      var all = [];
+      opts.series.forEach(function(s){ s.values.forEach(function(v){ if(v!=null) all.push(v); }); });
+      if (opts.band){ all = all.concat(opts.band.min).concat(opts.band.max); }
+      yMin = Math.min.apply(null, all); yMax = Math.max.apply(null, all);
+      var pad = (yMax - yMin) * 0.15 || 1;
+      yMin = opts.yMinFloor !== undefined ? opts.yMinFloor : Math.max(opts.yMinFloor === undefined ? -Infinity : opts.yMinFloor, yMin - pad);
+      if (opts.yMinFloor !== undefined) yMin = opts.yMinFloor;
+      yMax = yMax + pad;
+    }
+    function x(i){ return padL + (innerW * i / (N - 1)); }
+    function y(v){ return padT + innerH - ((v - yMin) / (yMax - yMin)) * innerH; }
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'chart');
+    svg.style.width = '100%';
+    svg.style.height = H + 'px';
+
+    // background zones (grade bands)
+    if (opts.zones){
+      opts.zones.forEach(function(z){
+        var r = document.createElementNS(svgNS,'rect');
+        r.setAttribute('x', padL); r.setAttribute('width', innerW);
+        var y1 = y(z.to), y2 = y(z.from);
+        r.setAttribute('y', y1); r.setAttribute('height', Math.max(0, y2 - y1));
+        r.setAttribute('fill', z.color); r.setAttribute('class','zone-band');
+        svg.appendChild(r);
+      });
+    }
+
+    // gridlines (4 horizontal)
+    var ticks = opts.yTicks || 4;
+    for (var t=0; t<=ticks; t++){
+      var v = yMin + (yMax - yMin) * t / ticks;
+      var gy = y(v);
+      var line = document.createElementNS(svgNS,'line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', gy); line.setAttribute('y2', gy);
+      line.setAttribute('class','grid-line');
+      svg.appendChild(line);
+      var lab = document.createElementNS(svgNS,'text');
+      lab.setAttribute('x', padL - 6); lab.setAttribute('y', gy + 3);
+      lab.setAttribute('text-anchor','end'); lab.setAttribute('class','tick-label');
+      lab.textContent = opts.yFormat ? opts.yFormat(v) : Math.round(v);
+      svg.appendChild(lab);
+    }
+    // x labels: greedy min-pixel-gap selection so density adapts to actual container width.
+    // The first/last labels are edge-anchored (start/end) rather than centered, so they need
+    // extra clearance from their neighbor or the anchors visually collide.
+    var minGapPx = 40, edgeGapPx = 58;
+    var idxs = [0];
+    for (var i=1;i<N-1;i++){
+      var need = (idxs.length===1) ? edgeGapPx : minGapPx;
+      if (x(i) - x(idxs[idxs.length-1]) >= need) idxs.push(i);
+    }
+    if (idxs.length > 1 && x(N-1) - x(idxs[idxs.length-1]) < edgeGapPx) idxs.pop();
+    idxs.push(N-1);
+    idxs.forEach(function(i){
+      var lab2 = document.createElementNS(svgNS,'text');
+      lab2.setAttribute('x', x(i)); lab2.setAttribute('y', H - 4);
+      lab2.setAttribute('text-anchor', i===0 ? 'start' : (i===N-1 ? 'end':'middle'));
+      lab2.setAttribute('class','tick-label');
+      lab2.textContent = opts.xLabels[i];
+      svg.appendChild(lab2);
+    });
+    var axis = document.createElementNS(svgNS,'line');
+    axis.setAttribute('x1', padL); axis.setAttribute('x2', W-padR);
+    axis.setAttribute('y1', padT+innerH); axis.setAttribute('y2', padT+innerH);
+    axis.setAttribute('class','axis-line');
+    svg.appendChild(axis);
+
+    // band (min/max)
+    if (opts.band){
+      var pts = [];
+      for (i=0;i<N;i++) pts.push(x(i)+','+y(opts.band.max[i]));
+      for (i=N-1;i>=0;i--) pts.push(x(i)+','+y(opts.band.min[i]));
+      var poly = document.createElementNS(svgNS,'polygon');
+      poly.setAttribute('points', pts.join(' '));
+      poly.setAttribute('fill', opts.band.color);
+      poly.setAttribute('class','band');
+      svg.appendChild(poly);
+    }
+
+    // series lines
+    opts.series.forEach(function(s){
+      var d = '';
+      for (i=0;i<N;i++){
+        if (s.values[i] == null) continue;
+        d += (d===''?'M':'L') + x(i) + ' ' + y(s.values[i]) + ' ';
+      }
+      var path = document.createElementNS(svgNS,'path');
+      path.setAttribute('d', d.trim());
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke', s.color);
+      path.setAttribute('stroke-width', 2);
+      path.setAttribute('vector-effect','non-scaling-stroke');
+      path.setAttribute('stroke-linecap','round');
+      path.setAttribute('stroke-linejoin','round');
+      svg.appendChild(path);
+      // dots
+      for (i=0;i<N;i++){
+        if (s.values[i] == null) continue;
+        var isLast = (i === N-1);
+        var c = document.createElementNS(svgNS,'circle');
+        c.setAttribute('cx', x(i)); c.setAttribute('cy', y(s.values[i]));
+        c.setAttribute('r', isLast ? 3.6 : 2);
+        c.setAttribute('fill', isLast ? s.color : tok('--surface'));
+        c.setAttribute('stroke', s.color);
+        c.setAttribute('stroke-width', 1.6);
+        c.setAttribute('data-si', s._idx || 0);
+        c.setAttribute('data-i', i);
+        svg.appendChild(c);
+      }
+    });
+
+    // crosshair
+    var cross = document.createElementNS(svgNS,'line');
+    cross.setAttribute('y1', padT); cross.setAttribute('y2', padT+innerH);
+    cross.setAttribute('class','crosshair');
+    svg.appendChild(cross);
+
+    var hitRect = document.createElementNS(svgNS,'rect');
+    hitRect.setAttribute('x', padL); hitRect.setAttribute('y', padT);
+    hitRect.setAttribute('width', innerW); hitRect.setAttribute('height', innerH);
+    hitRect.setAttribute('fill','transparent');
+    svg.appendChild(hitRect);
+
+    holder.innerHTML = '';
+    holder.appendChild(svg);
+    var tip = document.createElement('div');
+    tip.className = 'tooltip';
+    holder.appendChild(tip);
+
+    function showAt(i){
+      cross.style.opacity = 1;
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
+      var rows = opts.series.map(function(s){
+        if (s.values[i] == null) return '';
+        return '<div class="tt-row"><span><span class="tt-sw" style="background:'+s.color+'"></span>'+esc(s.name)+'</span><b class="num">&nbsp;'+ (opts.yFormat?opts.yFormat(s.values[i]):s.values[i]) +'</b></div>';
+      }).join('');
+      tip.innerHTML = '<div style="color:#fff;opacity:.6;margin-bottom:3px;">'+esc(opts.xLabels[i])+'</div>' + rows;
+      var left = (x(i) / W) * holder.clientWidth;
+      tip.style.left = left + 'px';
+      tip.style.top = (y(opts.series[0].values[i]!=null?opts.series[0].values[i]:yMax) / H * holder.getBoundingClientRect().height) + 'px';
+      tip.style.opacity = 1;
+    }
+    function hide(){ cross.style.opacity = 0; tip.style.opacity = 0; }
+    svg.addEventListener('mousemove', function(e){
+      var rect = svg.getBoundingClientRect();
+      var relX = (e.clientX - rect.left) / rect.width * W;
+      var i = Math.round((relX - padL) / innerW * (N-1));
+      i = Math.max(0, Math.min(N-1, i));
+      showAt(i);
+    });
+    svg.addEventListener('mouseleave', hide);
+    svg.addEventListener('touchmove', function(e){
+      var t = e.touches[0]; var rect = svg.getBoundingClientRect();
+      var relX = (t.clientX - rect.left) / rect.width * W;
+      var i = Math.round((relX - padL) / innerW * (N-1));
+      i = Math.max(0, Math.min(N-1, i));
+      showAt(i);
+    }, {passive:true});
+  }
+
+  var xLabels = Q.map(function(q){ return q.disp; });
+
+  /* ============================================================
+     01. KPI strip
+     ============================================================ */
+  function renderKPI(){
+    var last = AGG[N-1], prev = AGG[N-2];
+    var activeN = COOPS.filter(function(c){ return c.active; }).length;
+    var releasedN = COOPS.length - activeN;
+
+    function deltaHtml(cur, prv, higherIsBad, suffix){
+      var d = cur - prv;
+      var cls = Math.abs(d) < 0.005 ? 'flat' : ((d>0) === higherIsBad ? 'up' : 'down');
+      var arrow = d>0.005 ? '▲' : (d<-0.005 ? '▼' : '–');
+      return '<div class="delta '+cls+'">'+arrow+' 전분기 대비 '+ (d>=0?'+':'') + fmt2(d) + suffix +'</div>';
+    }
+
+    var tiles = [
+      { label:'유예조합 (이력 전체)', value: COOPS.length, unit:'개 · 지정 32건' },
+      { label:'현재 유예 진행중', value: activeN, unit:'개', extra:'<div class="delta flat">해제 '+releasedN+'개 포함 전체 '+COOPS.length+'개</div>' },
+      { label:'평균 연체율 (' + last.disp + ')', value: fmt2(last.avg_ratio), unit:'%', extra: deltaHtml(last.avg_ratio, prev.avg_ratio, true, '%p') },
+      { label:'평균 자산건전성등급', value: fmt2(last.avg_grade), unit:'등급', extra: deltaHtml(last.avg_grade, prev.avg_grade, true, '') },
+      { label:'4~5등급(위험) 비중', value: fmt1(last.pct_high_risk), unit:'%', extra: deltaHtml(last.pct_high_risk, prev.pct_high_risk, true, '%p') },
+    ];
+    var html = tiles.map(function(t){
+      return '<div class="card kpi"><div class="label">'+t.label+'</div><div class="value">'+t.value+'<span class="unit">'+t.unit+'</span></div>'+(t.extra||'')+'</div>';
+    }).join('');
+    document.getElementById('kpiGrid').innerHTML = html;
+
+    // insight: biggest deterioration / improvement since first quarter
+    var deltas = COOPS.map(function(c){
+      return { c:c, d: c.series[N-1].ratio - c.series[0].ratio };
+    });
+    deltas.sort(function(a,b){ return b.d - a.d; });
+    var worst = deltas[0], best = deltas[deltas.length-1];
+    var insightHtml =
+      '<div class="card insight bad"><div class="icon">▲</div><div class="body">'+
+        '<div class="t">연체율 최대 악화 ('+Q[0].disp+' → '+Q[N-1].disp+')</div>'+
+        '<div class="v">'+esc(worst.c.name)+' <span class="num">+'+fmt2(worst.d)+'%p</span></div>'+
+        '<div class="s">'+fmt2(worst.c.series[0].ratio)+'% → '+fmt2(worst.c.series[N-1].ratio)+'%, 현재 '+worst.c.latest_grade+'등급 · '+worst.c.status_label+'</div>'+
+      '</div></div>'+
+      '<div class="card insight good"><div class="icon">▼</div><div class="body">'+
+        '<div class="t">연체율 최대 개선 ('+Q[0].disp+' → '+Q[N-1].disp+')</div>'+
+        '<div class="v">'+esc(best.c.name)+' <span class="num">'+fmt2(best.d)+'%p</span></div>'+
+        '<div class="s">'+fmt2(best.c.series[0].ratio)+'% → '+fmt2(best.c.series[N-1].ratio)+'%, 현재 '+best.c.latest_grade+'등급 · '+best.c.status_label+'</div>'+
+      '</div></div>';
+    document.getElementById('insightRow').innerHTML = insightHtml;
+  }
+
+  /* ============================================================
+     02. Aggregate trend
+     ============================================================ */
+  function renderAgg(){
+    buildLineChart(document.getElementById('aggRatioHolder'), {
+      series: [{ name:'평균 연체율', color: tok('--accent'), values: AGG.map(function(a){return a.avg_ratio;}) }],
+      band: { min: AGG.map(function(a){return a.min_ratio;}), max: AGG.map(function(a){return a.max_ratio;}), color: tok('--accent') },
+      xLabels: xLabels, yFormat: function(v){ return fmt1(v)+'%'; }, yMinFloor: 0, height: 190
+    });
+    buildLineChart(document.getElementById('aggGradeHolder'), {
+      series: [{ name:'평균 등급', color: tok('--ink-1'), values: AGG.map(function(a){return a.avg_grade;}) }],
+      xLabels: xLabels, yMin:1, yMax:5, yTicks:4, yFormat: function(v){ return v.toFixed(0); }, height: 190,
+      zones: [
+        { from:1, to:2.5, color: 'rgba(12,163,12,0.08)' },
+        { from:2.5, to:3.5, color: 'rgba(223,160,0,0.08)' },
+        { from:3.5, to:5, color: 'rgba(208,59,59,0.08)' }
+      ]
+    });
+  }
+
+  /* ============================================================
+     03. Group comparison (active vs released)
+     ============================================================ */
+  function renderGroup(){
+    var act = COOPS.filter(function(c){return c.active;});
+    var rel = COOPS.filter(function(c){return !c.active;});
+    function avgAt(list, i, key){
+      var s = 0; list.forEach(function(c){ s += c.series[i][key]; });
+      return s / list.length;
+    }
+    var actRatio=[], relRatio=[], actGrade=[], relGrade=[];
+    for (var i=0;i<N;i++){
+      actRatio.push(avgAt(act,i,'ratio')); relRatio.push(avgAt(rel,i,'ratio'));
+      actGrade.push(avgAt(act,i,'grade')); relGrade.push(avgAt(rel,i,'grade'));
+    }
+    var legendHtml = '<div class="item"><span class="sw" style="background:'+tok('--accent')+'"></span>진행중 ('+act.length+'개)</div>'+
+                      '<div class="item"><span class="sw" style="background:'+tok('--series-2')+'"></span>해제됨 ('+rel.length+'개)</div>';
+    document.getElementById('legendRatioGroup').innerHTML = legendHtml;
+    document.getElementById('legendGradeGroup').innerHTML = legendHtml;
+
+    buildLineChart(document.getElementById('groupRatioHolder'), {
+      series: [
+        { name:'진행중', color: tok('--accent'), values: actRatio },
+        { name:'해제됨', color: tok('--series-2'), values: relRatio }
+      ],
+      xLabels: xLabels, yFormat:function(v){return fmt1(v)+'%';}, yMinFloor:0, height:180
+    });
+    buildLineChart(document.getElementById('groupGradeHolder'), {
+      series: [
+        { name:'진행중', color: tok('--accent'), values: actGrade },
+        { name:'해제됨', color: tok('--series-2'), values: relGrade }
+      ],
+      xLabels: xLabels, yMin:1, yMax:5, yFormat:function(v){return v.toFixed(1);}, height:180
+    });
+  }
+
+  /* ============================================================
+     04. Detail (selector-driven)
+     ============================================================ */
+  function populateSelect(){
+    var sel = document.getElementById('coopSelect');
+    sel.innerHTML = COOPS.map(function(c){ return '<option value="'+c.code+'">'+esc(c.name)+' ('+esc(c.gubun)+(c.active?' · 유예중':'')+')</option>'; }).join('');
+    sel.value = selectedCode;
+    sel.addEventListener('change', function(){ selectCoop(sel.value); });
+  }
+
+  function coopByCode(code){ return COOPS.filter(function(c){return c.code===code;})[0]; }
+
+  function renderDetail(){
+    var c = coopByCode(selectedCode);
+    var statusEl = document.getElementById('statusChip');
+    statusEl.textContent = c.status_label;
+    statusEl.className = 'status-chip ' + (c.active ? 'active':'released');
+
+    var latestRatioRank = COOPS.map(function(x){return x.latest_ratio;}).slice().sort(function(a,b){return b-a;}).indexOf(c.latest_ratio) + 1;
+    var latestGradeRank = COOPS.map(function(x){return x.latest_grade;}).slice().sort(function(a,b){return b-a;}).indexOf(c.latest_grade) + 1;
+
+    document.getElementById('infoStrip').innerHTML =
+      '<span>사무소코드 <b class="num">'+c.code+'</b></span>'+
+      '<span>지역 <b>'+esc(c.region)+' '+esc(c.sigun)+'</b></span>'+
+      '<span>최초 의결일 <b class="num">'+c.first_agree+'</b></span>'+
+      '<span>재지정 횟수 <b class="num">'+c.n_events+'</b></span>'+
+      '<span>최신('+Q[N-1].disp+') 등급 <b class="num" style="color:'+gradeColor(c.latest_grade)+'">'+c.latest_grade+'등급</b></span>'+
+      '<span>최신 연체율 <b class="num">'+fmt2(c.latest_ratio)+'%</b></span>'+
+      '<span>연체율 순위 <span class="rank-badge">'+latestRatioRank+'<span style="color:var(--ink-3);font-weight:400;">/'+COOPS.length+'</span></span></span>'+
+      '<span>등급 순위 <span class="rank-badge">'+latestGradeRank+'<span style="color:var(--ink-3);font-weight:400;">/'+COOPS.length+'</span></span></span>';
+
+    document.getElementById('detailGradeTitle').textContent = c.name + ' · 자산건전성등급 추이';
+    document.getElementById('detailRatioTitle').textContent = c.name + ' · 연체율 추이';
+
+    buildLineChart(document.getElementById('detailGradeHolder'), {
+      series: [{ name:'등급', color: gradeColor(c.latest_grade), values: c.series.map(function(s){return s.grade;}) }],
+      xLabels: xLabels, yMin:1, yMax:5, yFormat:function(v){return v.toFixed(0);}, height:170,
+      zones: [
+        { from:1, to:2.5, color: 'rgba(12,163,12,0.08)' },
+        { from:2.5, to:3.5, color: 'rgba(223,160,0,0.08)' },
+        { from:3.5, to:5, color: 'rgba(208,59,59,0.08)' }
+      ]
+    });
+    buildLineChart(document.getElementById('detailRatioHolder'), {
+      series: [{ name:'연체율', color: tok('--accent'), values: c.series.map(function(s){return s.ratio;}) }],
+      xLabels: xLabels, yFormat:function(v){return fmt1(v)+'%';}, yMinFloor:0, height:170
+    });
+  }
+
+  /* ============================================================
+     05. Ranking bars
+     ============================================================ */
+  function renderRank(){
+    var sorted = COOPS.slice().sort(function(a,b){ return b.latest_ratio - a.latest_ratio; });
+    var max = sorted[0].latest_ratio;
+    var html = sorted.map(function(c, i){
+      var pct = Math.max(2, (c.latest_ratio / max) * 100);
+      var sel = c.code === selectedCode ? ' selected' : '';
+      return '<div class="rank-item'+sel+'" data-code="'+c.code+'">'+
+        '<div class="rn">'+(i+1)+'</div>'+
+        '<div class="nm">'+esc(c.name)+'</div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+pct.toFixed(1)+'%"></div></div>'+
+        '<div class="val num">'+fmt2(c.latest_ratio)+'%</div>'+
+      '</div>';
+    }).join('');
+    var list = document.getElementById('rankList');
+    list.innerHTML = html;
+    list.querySelectorAll('.rank-item').forEach(function(el){
+      el.addEventListener('click', function(){ selectCoop(el.getAttribute('data-code')); });
+    });
+  }
+
+  /* ============================================================
+     06. Grade distribution (latest quarter)
+     ============================================================ */
+  function renderDist(){
+    var counts = [0,0,0,0,0];
+    COOPS.forEach(function(c){ counts[c.latest_grade-1]++; });
+    var max = Math.max.apply(null, counts);
+    var html = counts.map(function(n, i){
+      var g = i+1;
+      var h = max ? Math.max(6, (n/max)*100) : 6;
+      return '<div class="dist-col">'+
+        '<div class="n">'+n+'</div>'+
+        '<div class="bar" style="height:'+h+'%; background:'+gradeColor(g)+'"></div>'+
+        '<div class="lab">'+g+'등급</div>'+
+      '</div>';
+    }).join('');
+    document.getElementById('distRow').innerHTML = html;
+  }
+
+  /* ============================================================
+     07. Table
+     ============================================================ */
+  var sortState = { key:'latest_ratio', dir:-1 };
+  function miniSpark(c){
+    var vals = c.series.map(function(s){return s.ratio;});
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var w=90,h=26,pad=2;
+    var pts = vals.map(function(v,i){
+      var xx = pad + (w-2*pad) * i/(vals.length-1);
+      var yy = pad + (h-2*pad) * (1 - (vmax===vmin?0.5:(v-vmin)/(vmax-vmin)));
+      return xx+','+yy;
+    }).join(' ');
+    var lastUp = vals[vals.length-1] >= vals[0];
+    var col = lastUp ? tok('--grade-5') : tok('--good-text');
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  function renderTable(){
+    var rows = COOPS.map(function(c){
+      return { c:c, delta: c.latest_ratio - c.series[0].ratio };
+    });
+    rows.sort(function(a,b){
+      var k = sortState.key, dir = sortState.dir;
+      var va = k==='delta' ? a.delta : (k==='name'||k==='gubun'||k==='status_label' ? a.c[k] : a.c[k]);
+      var vb = k==='delta' ? b.delta : (k==='name'||k==='gubun'||k==='status_label' ? b.c[k] : b.c[k]);
+      if (typeof va === 'string') return dir * va.localeCompare(vb, 'ko');
+      return dir * (va - vb);
+    });
+    var html = rows.map(function(r){
+      var c = r.c;
+      var sel = c.code===selectedCode ? ' selected':'';
+      return '<tr class="'+sel.trim()+'" data-code="'+c.code+'">'+
+        '<td>'+esc(c.name)+'</td>'+
+        '<td>'+esc(c.gubun)+'</td>'+
+        '<td><span class="status-chip '+(c.active?'active':'released')+'" style="font-size:10.5px;padding:2px 8px;">'+c.status_label+'</span></td>'+
+        '<td><span class="grade-chip" style="background:'+gradeColor(c.latest_grade)+'">'+c.latest_grade+'</span></td>'+
+        '<td class="num-cell">'+fmt2(c.latest_ratio)+'%</td>'+
+        '<td class="num-cell" style="color:'+(r.delta>=0?tok('--crit-text'):tok('--good-text'))+'">'+(r.delta>=0?'+':'')+fmt2(r.delta)+'%p</td>'+
+        '<td class="num-cell">'+c.n_events+'</td>'+
+        '<td class="spark-cell">'+miniSpark(c)+'</td>'+
+      '</tr>';
+    }).join('');
+    var body = document.getElementById('ledgerBody');
+    body.innerHTML = html;
+    body.querySelectorAll('tr').forEach(function(tr){
+      tr.addEventListener('click', function(){ selectCoop(tr.getAttribute('data-code')); });
+    });
+    document.querySelectorAll('#ledgerTable th').forEach(function(th){
+      th.classList.toggle('sorted', th.getAttribute('data-k')===sortState.key);
+      var arrow = th.querySelector('.arrow');
+      if (arrow) arrow.textContent = (th.getAttribute('data-k')===sortState.key) ? (sortState.dir===1?'▴':'▾') : '▾';
+    });
+  }
+  document.querySelectorAll('#ledgerTable th').forEach(function(th){
+    th.addEventListener('click', function(){
+      var k = th.getAttribute('data-k');
+      if (k === '_spark') return;
+      if (sortState.key === k) sortState.dir *= -1; else { sortState.key = k; sortState.dir = -1; }
+      renderTable();
+    });
+  });
+
+  /* ============================================================
+     selection sync
+     ============================================================ */
+  function selectCoop(code){
+    selectedCode = code;
+    document.getElementById('coopSelect').value = code;
+    renderDetail();
+    renderRank();
+    renderTable();
+  }
+
+  function renderAll(){
+    renderKPI();
+    renderAgg();
+    renderGroup();
+    populateSelect();
+    renderDetail();
+    renderRank();
+    renderDist();
+    renderTable();
+  }
+  renderAll();
+  window.addEventListener('resize', function(){
+    renderAgg(); renderGroup(); renderDetail();
+  });
+})();
+</script>
+
+</body>
+</html>
